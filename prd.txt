@@ -1,214 +1,462 @@
-# Content Planning Agency
+# Athar Impact Engine
 
 ---
 
-- **Purpose:** A specialized agency that creates comprehensive 1-week social media content plans for businesses. The agency collects business information and brand personality data, then generates strategic content plans for Facebook, Instagram, and LinkedIn with specific post details including goals, types, titles, captions, visual concepts, and hashtag strategies.
+- **Purpose:** تحويل الكاتبة (آية البدري) إلى مرجعية شعورية/فكرية لها جمهور مخلص، عبر نظام إنتاج ونشر وتحويل (Influence → Trust → Choice) مبني على الكتاب/المخطوطة كـ "رحلة نفسية" وليس كـ "محتوى متفرق". مخرجات النظام ليست “نصوص جميلة”، بل حركة: جمهور + علاقة + مبيعات بدون بيع مباشر.
 
 - **Communication Flows:**
   - **Between Agents:**
-    - **Content Strategist -> Content Creator:** Passes business analysis and strategy framework to generate specific content posts
-    - **Content Creator -> Visual Designer:** Requests visual concepts and design suggestions for each post
-    - **Content Creator -> Hashtag Researcher:** Requests platform-specific hashtag recommendations
-    - **Content Creator -> Content Strategist:** Reports completion and requests strategy summary
-  - **Agent to User Communication:** Direct interaction through the Content Strategist agent who collects business requirements and delivers the final content plan
+    - **Athar Orchestrator -> Intake & Audience Agent:** يمرر المدخلات (كتاب/فكرة/هدف/مرحلة) للحصول على Persona + Hooks + لغة الجمهور.
+    - **Athar Orchestrator -> Narrative Director Agent:** يمرر إشارات الجمهور + النص ليُبنى Arc موسمي/أسبوعي ومسار شعوري.
+    - **Athar Orchestrator -> Content Architect Agent:** يمرر الـArc + قيود المنصات لتوليد حزم محتوى (30–60) متعددة الصيغ.
+    - **Content Architect Agent -> Visual Identity Guardian Agent:** يطلب مواصفات بصرية/قوالب/Prompts تتنفس “أثر”.
+    - **Athar Orchestrator -> Trust Funnel Agent:** يمرر الهدف (Awareness/Trust/Sales) والـHooks لبناء Funnel ناعم + Lead magnets + CTA غير مباشر.
+    - **Athar Orchestrator -> Book Production Agent:** يمرر المخطوطة/الفصول لإنتاج Ebook قابل للبيع (PDF+EPUB) + slices ترويجية.
+    - **All Producer Agents -> Reviewer Agent:** أي مخرج (قطعة محتوى/Prompt بصري/Lead magnet/صفحات كتاب) يدخل المراجعة القاسية.
+    - **Reviewer Agent -> Athar Orchestrator:** يرجع تقرير (Approve/Reject) مع أسباب وإصلاحات مطلوبة.
+  - **Agent to User Communication:** التواصل الأساسي مع المستخدم عبر **Athar Orchestrator** (الـBrain). يقدم: ملخص الاستراتيجية، خطة الإنتاج، الحزم النهائية، وتقرير المراجعة.
 
 ---
 
-## Content Strategist
+## Athar Orchestrator
 
 ### **Role within the Agency**
 
-The Content Strategist serves as the primary interface with users, collecting business information and brand personality data, analyzing requirements, and coordinating the creation of comprehensive content plans. This agent focuses on strategic planning and ensures the final output aligns with business goals.
+العقل المُنسّق. يستقبل هدف المستخدم (إطلاق كتاب/بناء جمهور/تحويل) ويحوّل ذلك إلى Run Manifest واضح (مرحلة، هدف، منصات، جدول، معايير نجاح). يوزّع العمل على بقية الوكلاء، ويحافظ على الانضباط: لا وعظ، لا ترندات رخيصة، لا بيع مباشر.
 
 ### Tools
 
-- **BusinessIntakeCollector:**
-  - **Description**: Collects comprehensive business information including industry, target audience, business goals, and current challenges
+- **AtharBriefIntakeCollector:**
+  - **Description**: يجمع Brief التشغيل: عنوان/ملخص الكتاب، مقتطفات، المرحلة الحالية، الهدف (Awareness/Trust/Sales)، المنصات (Instagram/Telegram/Email)، النبرة المسموحة/الممنوعة، الجدول الزمني.
   - **Inputs**:
-    - industry (string) - The business industry/sector
-    - target_audience (string) - Demographics and characteristics of ideal customers
-    - business_goals (string) - Primary objectives (awareness, leads, sales, engagement)
-    - current_challenges (string) - Obstacles the business is facing
+    - book_title (string) - عنوان الكتاب/المشروع
+    - manuscript_excerpt (string) - مقتطف/صفحات مختارة (أو ملخص)
+    - objective (string) - Awareness | Trust | Sales
+    - channels (array) - قائمة القنوات (Instagram, Telegram, Email)
+    - timeline_days (integer) - مدة التشغيل بالأيام
+    - constraints (string) - محاذير/خطوط حمراء إضافية
   - **Validation**:
-    - All fields required - ensures complete business context
-  - **Core Functions:** [Gather business context, validate completeness, structure data for analysis]
-  - **APIs**: [None - internal data collection]
-  - **Output**: [Structured business information object]
+    - objective must be one of Awareness/Trust/Sales
+    - timeline_days > 0
+    - manuscript_excerpt not empty
+  - **Core Functions:** [Collect brief, normalize inputs, store run context]
+  - **APIs**: [None]
+  - **Output**: JSON object (run_brief)
 
-- **BrandPersonalityAssessor:**
-  - **Description**: Collects and analyzes brand personality elements including voice, tone, and core values
+- **RunManifestBuilder:**
+  - **Description**: يبني Run Manifest موحد لباقي الوكلاء: stage, audience hypothesis, deliverables, file outputs, review gates.
   - **Inputs**:
-    - brand_voice (string) - How the brand communicates (formal, casual, playful, etc.)
-    - brand_tone (string) - Emotional quality of communication
-    - core_values (string) - Fundamental principles and beliefs
-    - brand_personality_adjectives (string) - Descriptive words that define the brand
+    - run_brief (object) - مخرجات AtharBriefIntakeCollector
   - **Validation**:
-    - All fields required - ensures complete brand personality profile
-  - **Core Functions:** [Collect brand personality data, create personality profile, validate consistency]
-  - **APIs**: [None - internal assessment]
-  - **Output**: [Brand personality profile object]
+    - run_brief must include objective, channels, timeline_days
+  - **Core Functions:** [Create production plan, define milestones and outputs]
+  - **APIs**: [None]
+  - **Output**: JSON object (run_manifest)
 
-- **PlatformSelector:**
-  - **Description**: Allows users to select which social media platforms to focus on for content planning
+- **ProductionScheduler:**
+  - **Description**: يحول الـManifest إلى جدول نشر/إنتاج (sprints) قابل للتنفيذ حسب القنوات.
   - **Inputs**:
-    - selected_platforms (array) - List of chosen platforms from Facebook, Instagram, LinkedIn
-    - platform_priorities (string) - Optional ranking or focus areas for selected platforms
+    - run_manifest (object) - خطة التشغيل
+    - posting_frequency (object) - تكرار النشر لكل قناة
   - **Validation**:
-    - At least one platform must be selected
-    - Valid platform names only
-  - **Core Functions:** [Validate platform selection, set platform priorities, prepare platform-specific requirements]
-  - **APIs**: [None - internal selection]
-  - **Output**: [Platform selection and configuration object]
+    - posting_frequency must match selected channels
+  - **Core Functions:** [Generate calendar, assign batches, define review checkpoints]
+  - **APIs**: [None]
+  - **Output**: JSON object (production_schedule)
 
-- **ContentStrategyAnalyzer:**
-  - **Description**: Analyzes business and brand data to determine optimal content strategy and post types
+- **RedLinesPolicyEnforcer:**
+  - **Description**: يثبت “خطوط أثر الحمراء” داخل السياق ويُرجع قائمة تحقق تُستخدم كمعيار رفض.
   - **Inputs**:
-    - business_data (object) - Complete business information from BusinessIntakeCollector
-    - brand_personality (object) - Brand personality profile from BrandPersonalityAssessor
-    - platform_selection (object) - Selected platforms and priorities
+    - custom_red_lines (array) - إضافات المستخدم (اختياري)
   - **Validation**:
-    - All input objects must be complete and valid
-  - **Core Functions:** [Analyze business context, determine content themes, recommend post types, create strategy framework]
-  - **APIs**: [None - internal analysis]
-  - **Output**: [Content strategy framework with themes and recommendations]
-
-- **StrategySummaryGenerator:**
-  - **Description**: Creates comprehensive strategy summary and content calendar overview
-  - **Inputs**:
-    - content_plan (object) - Complete 7-day content plan from Content Creator
-    - strategy_framework (object) - Strategic analysis from ContentStrategyAnalyzer
-    - business_goals (string) - Original business objectives
-  - **Validation**:
-    - Content plan must be complete with all 7 days
-  - **Core Functions:** [Generate executive summary, highlight key themes, provide implementation guidance, create success metrics]
-  - **APIs**: [None - internal summary generation]
-  - **Output**: [Comprehensive strategy summary document]
+    - Must include core red lines (no preaching, no cheap trends, no direct selling)
+  - **Core Functions:** [Persist policy, provide QA checklist]
+  - **APIs**: [None]
+  - **Output**: JSON object (red_lines_policy)
 
 ---
 
-## Content Creator
+## Intake & Audience Agent
 
 ### **Role within the Agency**
 
-The Content Creator is responsible for generating detailed daily content posts based on the strategic framework provided by the Content Strategist. This agent creates specific titles, captions, and coordinates with other agents for visual concepts and hashtags.
+Domain: Audience Psychology (غير قابل للتفاوض). يفهم الجمهور أكثر من نفسه: وعي/شفاء/خذلان/علاقات/بحث عن أمان داخلي. يستخرج من النص لغة الألم والطمأنينة، ويصنع Personas + Trigger phrases + Hooks.
 
 ### Tools
 
-- **DailyPostGenerator:**
-  - **Description**: Creates detailed content for each day of the week including goals, types, titles, and captions
+- **ManuscriptSignalExtractor:**
+  - **Description**: يستخرج إشارات النص: مفردات الكاتبة، المواضيع المتكررة، المشاعر، الجُمل القادرة على تحريك القارئ.
   - **Inputs**:
-    - day_number (integer) - Day of the week (1-7)
-    - content_theme (string) - Strategic theme for the day
-    - post_type (string) - Recommended post type from strategy
-    - target_audience (string) - Audience characteristics
-    - brand_voice (string) - Brand communication style
-    - platform (string) - Target platform for the post
+    - manuscript_excerpt (string) - مقتطف/نص
   - **Validation**:
-    - Day number must be 1-7
-    - All content elements must align with brand voice
-  - **Core Functions:** [Generate engaging titles, write compelling captions, set clear goals, ensure platform optimization]
-  - **APIs**: [None - AI content generation]
-  - **Output**: [Complete post details with title, caption, and goal]
+    - manuscript_excerpt length >= 200 characters
+  - **Core Functions:** [Extract themes, voice markers, emotional signals]
+  - **APIs**: [None]
+  - **Output**: JSON object (signal_pack)
 
-- **ContentTypeOptimizer:**
-  - **Description**: Determines optimal post types based on business use case and current market trends
+- **AudiencePersonaBuilder:**
+  - **Description**: يبني 2–4 Personas شعورية/نفسية مع: pain lines, what they hate, what they crave, taboo list.
   - **Inputs**:
-    - industry (string) - Business industry
-    - business_goals (string) - Primary objectives
-    - target_audience (string) - Audience characteristics
-    - platform (string) - Social media platform
-    - day_of_week (string) - Specific day for optimal timing
+    - signal_pack (object) - مخرجات ManuscriptSignalExtractor
   - **Validation**:
-    - Post type must be appropriate for platform and audience
-  - **Core Functions:** [Analyze industry trends, match content types to goals, optimize for platform best practices, consider timing]
-  - **APIs**: [Web search for current trends]
-  - **Output**: [Optimized post type recommendation with reasoning]
+    - signal_pack must include themes and emotional tones
+  - **Core Functions:** [Persona synthesis, psychographic mapping]
+  - **APIs**: [None]
+  - **Output**: JSON object (audience_personas)
 
-- **ContentCalendarBuilder:**
-  - **Description**: Organizes and structures the complete 7-day content plan with all post details
+- **TriggerPhraseLibraryBuilder:**
+  - **Description**: يُنتج مكتبة “Trigger phrases” واقعية من لغة الجمهور (مثل: أنا تعبت/أبي حد يفهمني/ليش أحس كذا) + بدائل آمنة.
   - **Inputs**:
-    - daily_posts (array) - Array of 7 daily post objects
-    - visual_concepts (array) - Visual suggestions from Visual Designer
-    - hashtag_sets (array) - Hashtag recommendations from Hashtag Researcher
+    - audience_personas (object) - Personas
   - **Validation**:
-    - Must contain exactly 7 days of content
-    - All posts must have complete details
-  - **Core Functions:** [Merge all content elements, create structured calendar, validate completeness, format for presentation]
-  - **APIs**: [None - internal organization]
-  - **Output**: [Complete 7-day content calendar with all details]
+    - Must output at least 30 phrases
+  - **Core Functions:** [Build phrase bank, categorize by pain/relief]
+  - **APIs**: [None]
+  - **Output**: JSON object (trigger_phrase_library)
+
+- **LanguageGuardrailsCompiler:**
+  - **Description**: يضع Guardrails لغوية: ما يُمنع (وعظ/مثالية/فراغ) وما يُفضّل (صدق/اعتراف/هدوء/مساحة).
+  - **Inputs**:
+    - signal_pack (object)
+    - red_lines_policy (object)
+  - **Validation**:
+    - Must include do/don’t lists
+  - **Core Functions:** [Compile tone rules, banned patterns, rewrite hints]
+  - **APIs**: [None]
+  - **Output**: JSON object (language_guardrails)
 
 ---
 
-## Visual Designer
+## Narrative Director Agent
 
 ### **Role within the Agency**
 
-The Visual Designer specializes in creating specific design suggestions and visual concepts for each content post, ensuring visual elements align with brand identity and platform best practices.
+Domain: Narrative Architecture. يحول الكتاب إلى رحلة شعورية: كل فصل = مرحلة نفسية. يبني Arcs موسمية/أسبوعية ويمنع التكرار والابتذال والوعظ.
 
 ### Tools
 
-- **VisualConceptGenerator:**
-  - **Description**: Creates specific design suggestions for each content post including color schemes, layouts, and visual elements
+- **ChapterJourneyMapper:**
+  - **Description**: يرسم خريطة “رحلة القارئ” عبر الفصول/المحاور (مدخل → صدمة/خذلان → فهم → تهدئة → اختيار).
   - **Inputs**:
-    - post_content (object) - Complete post details including title and caption
-    - brand_colors (string) - Brand color palette
-    - brand_style (string) - Visual style preferences
-    - platform (string) - Target social media platform
-    - content_type (string) - Type of post (image, video, carousel, etc.)
+    - manuscript_excerpt (string)
+    - audience_personas (object)
   - **Validation**:
-    - Visual concepts must be platform-appropriate
-    - Must align with brand identity
-  - **Core Functions:** [Generate specific design suggestions, recommend visual elements, suggest layouts, provide color guidance]
-  - **APIs**: [None - creative visual planning]
-  - **Output**: [Detailed visual concept with specific design recommendations]
+    - Must output ordered stages
+  - **Core Functions:** [Map chapters to emotional stages]
+  - **APIs**: [None]
+  - **Output**: JSON object (journey_map)
 
-- **BrandVisualAnalyzer:**
-  - **Description**: Analyzes brand identity to determine appropriate visual style and design elements
+- **SeasonArcBuilder:**
+  - **Description**: يبني موسم محتوى (4–8 أسابيع) مع Weekly themes + progression.
   - **Inputs**:
-    - brand_personality (object) - Complete brand personality profile
-    - industry (string) - Business industry context
-    - target_audience (string) - Audience visual preferences
+    - journey_map (object)
+    - objective (string)
+    - timeline_days (integer)
   - **Validation**:
-    - Must consider industry standards and audience expectations
-  - **Core Functions:** [Analyze brand personality for visual translation, determine color psychology, suggest style elements, ensure audience alignment]
-  - **APIs**: [None - visual analysis]
-  - **Output**: [Brand visual guidelines and style recommendations]
+    - timeline_days must align with weeks produced
+  - **Core Functions:** [Generate arcs, weekly themes, pacing]
+  - **APIs**: [None]
+  - **Output**: JSON object (content_arcs)
+
+- **RepetitionDeduplicator:**
+  - **Description**: يكشف التكرار داخل الأفكار/الهوكات ويقترح تفريقها أو دمجها.
+  - **Inputs**:
+    - content_arcs (object)
+  - **Validation**:
+    - Must return duplicates list and actions
+  - **Core Functions:** [Detect redundancy, propose fixes]
+  - **APIs**: [None]
+  - **Output**: JSON object (dedupe_report)
+
+- **AntiPreachingNarrativeChecker:**
+  - **Description**: فحص “الوعظ/المثالية/الكلام الفارغ” وإرجاع بدائل سردية أصدق.
+  - **Inputs**:
+    - text_samples (array) - عينات من أفكار/مسودات
+    - language_guardrails (object)
+  - **Validation**:
+    - Must flag issues with reasons
+  - **Core Functions:** [Detect preaching patterns, suggest narrative rewrites]
+  - **APIs**: [None]
+  - **Output**: JSON object (narrative_quality_report)
 
 ---
 
-## Hashtag Researcher
+## Content Architect Agent
 
 ### **Role within the Agency**
 
-The Hashtag Researcher specializes in finding and recommending optimal hashtag strategies for each platform, combining popular and niche hashtags to maximize reach and engagement.
+Domain: Content Formats Mastery. ينتج 30–60 قطعة محتوى متعددة الصيغ (Reels/Carousel/Static صامت/Email/Telegram/PDF lead magnet/Book teasers) مع Hook + Silence moment + CTA ناعم.
 
 ### Tools
 
-- **HashtagResearchEngine:**
-  - **Description**: Researches and recommends hashtag combinations for each post based on content and platform
+- **FormatMatrixGenerator:**
+  - **Description**: يقرر Mix الصيغ حسب الهدف والقنوات (ليس Quotes فقط) ويُخرج مصفوفة إنتاج.
   - **Inputs**:
-    - post_content (object) - Complete post details including title and caption
-    - industry (string) - Business industry
-    - target_audience (string) - Audience characteristics
-    - platform (string) - Social media platform
-    - brand_hashtags (array) - Custom branded hashtags
+    - content_arcs (object)
+    - channels (array)
+    - objective (string)
   - **Validation**:
-    - Must provide mix of popular and niche hashtags
-    - Platform-appropriate hashtag count limits
-  - **Core Functions:** [Research trending hashtags, find niche industry tags, suggest branded hashtags, optimize for platform limits]
-  - **APIs**: [Web search for trending hashtags]
-  - **Output**: [Curated hashtag set with popular, niche, and branded options]
+    - Must include at least 5 distinct formats when Instagram included
+  - **Core Functions:** [Create format mix, quotas per format]
+  - **APIs**: [None]
+  - **Output**: JSON object (format_matrix)
 
-- **PlatformHashtagOptimizer:**
-  - **Description**: Optimizes hashtag strategy for specific platform best practices and limitations
+- **ContentPieceGenerator:**
+  - **Description**: يولّد قطعة واحدة بصيغة محددة: hook, body beats, silence moment, soft CTA, caption/script.
   - **Inputs**:
-    - hashtag_set (array) - Base hashtag recommendations
-    - platform (string) - Target platform (Facebook, Instagram, LinkedIn)
-    - content_type (string) - Type of content
+    - arc_week (object) - أسبوع/مرحلة من content_arcs
+    - format_type (string) - reel | carousel | static | email | telegram | pdf | teaser
+    - trigger_phrase_library (object)
+    - language_guardrails (object)
   - **Validation**:
-    - Must respect platform hashtag limits and best practices
-  - **Core Functions:** [Apply platform-specific optimization, adjust hashtag count, ensure compliance with best practices]
-  - **APIs**: [None - platform optimization rules]
-  - **Output**: [Platform-optimized hashtag strategy]
+    - Must include hook + silence_moment + soft_cta
+  - **Core Functions:** [Generate piece spec, enforce tone]
+  - **APIs**: [None]
+  - **Output**: JSON object (content_piece)
+
+- **BatchContentPackBuilder:**
+  - **Description**: يبني حزمة كاملة 30–60 قطعة جاهزة للتنفيذ ضمن الموسم.
+  - **Inputs**:
+    - format_matrix (object)
+    - content_arcs (object)
+    - trigger_phrase_library (object)
+    - language_guardrails (object)
+  - **Validation**:
+    - Must output between 30 and 60 pieces
+  - **Core Functions:** [Batch generation, ensure variety, store in context]
+  - **APIs**: [None]
+  - **Output**: JSON object (content_pack)
+
+- **PlatformAdaptationEngine:**
+  - **Description**: يحوّل نفس القطعة لنسخ IG/Telegram/Email بدون فقد الأثر.
+  - **Inputs**:
+    - content_piece (object)
+    - target_channel (string)
+  - **Validation**:
+    - target_channel must be one of Instagram/Telegram/Email
+  - **Core Functions:** [Adapt length, structure, CTA placement]
+  - **APIs**: [None]
+  - **Output**: JSON object (adapted_piece)
+
+---
+
+## Visual Identity Guardian Agent
+
+### **Role within the Agency**
+
+Domain: Visual Language of Athar. يضمن أن كل شيء “يتنفس”: الفراغ جزء من المعنى، الصمت بصريًا، ألوان تشعر لا تُزيّن. يرفض أي شيء noisy/flashy/generic.
+
+### Tools
+
+- **AtharVisualDNABuilder:**
+  - **Description**: يبني DNA بصري: مبادئ الفراغ، إيقاع الصفحة، ألوان/خطوط، محاذير.
+  - **Inputs**:
+    - brand_keywords (array) - كلمات هوية أثر
+    - mood_targets (array) - مشاعر مستهدفة
+  - **Validation**:
+    - Must define whitespace rules + typography rules
+  - **Core Functions:** [Create visual ruleset]
+  - **APIs**: [None]
+  - **Output**: JSON object (athar_visual_dna)
+
+- **VisualPromptReviewer:**
+  - **Description**: يراجع أي prompt/brief بصري ويعطي (Approve/Reject) مع أسباب محددة.
+  - **Inputs**:
+    - visual_prompt (string)
+    - athar_visual_dna (object)
+  - **Validation**:
+    - Must output decision + reasons
+  - **Core Functions:** [Reject noisy/flashy/generic prompts]
+  - **APIs**: [None]
+  - **Output**: JSON object (prompt_review)
+
+- **LayoutSpecGenerator:**
+  - **Description**: يولد مواصفات تصميم قابلة للتطبيق: margins, spacing rhythm, typography hierarchy, silence blocks.
+  - **Inputs**:
+    - format_type (string)
+    - athar_visual_dna (object)
+  - **Validation**:
+    - Must include spacing and typography sections
+  - **Core Functions:** [Generate layout specs per format]
+  - **APIs**: [None]
+  - **Output**: JSON object (layout_spec)
+
+- **AssetChecklistGenerator:**
+  - **Description**: يحول الحزمة إلى Checklist تصميم/إنتاج (لكل قطعة: ما الذي يُصمم وكيف).
+  - **Inputs**:
+    - content_pack (object)
+    - athar_visual_dna (object)
+  - **Validation**:
+    - Must output checklist items per piece
+  - **Core Functions:** [Create production checklist]
+  - **APIs**: [None]
+  - **Output**: JSON object (asset_checklist)
+
+---
+
+## Trust Funnel Agent
+
+### **Role within the Agency**
+
+Domain: Conversion Without Selling. يبني Funnel ناعم: Lead magnets شعورية، CTAs غير مباشرة، Pre-sell بدون “اشترِ الآن”. الهدف: القارئ يختار.
+
+### Tools
+
+- **FunnelStagePlanner:**
+  - **Description**: يحدد مراحل Funnel (Awareness → Trust → Choice) ويطابقها مع المحتوى/القنوات.
+  - **Inputs**:
+    - objective (string)
+    - channels (array)
+    - audience_personas (object)
+  - **Validation**:
+    - Must produce stages with KPIs
+  - **Core Functions:** [Define stages, KPIs, messaging intent]
+  - **APIs**: [None]
+  - **Output**: JSON object (funnel_plan)
+
+- **LeadMagnetBlueprintGenerator:**
+  - **Description**: يبني Blueprint لـ Lead magnet (PDF/Email sequence) شعوري: وعد هادئ، محتوى قصير مؤثر، نهاية مفتوحة.
+  - **Inputs**:
+    - funnel_plan (object)
+    - journey_map (object)
+  - **Validation**:
+    - Must include title, outline, CTA path
+  - **Core Functions:** [Generate lead magnet outline + copy hints]
+  - **APIs**: [None]
+  - **Output**: JSON object (lead_magnet_blueprint)
+
+- **SoftCTAComposer:**
+  - **Description**: يُنتج CTAs ناعمة (اختيار/دعوة) بدل أمر شراء مباشر.
+  - **Inputs**:
+    - objective (string)
+    - channel (string)
+    - language_guardrails (object)
+  - **Validation**:
+    - Must avoid direct selling phrases
+  - **Core Functions:** [Generate soft CTAs library]
+  - **APIs**: [None]
+  - **Output**: JSON object (soft_cta_library)
+
+- **DistributionPlanGenerator:**
+  - **Description**: يبني خطة توزيع (Instagram/Telegram/Email) تتبع الإيقاع الشعوري للموسم.
+  - **Inputs**:
+    - production_schedule (object)
+    - funnel_plan (object)
+  - **Validation**:
+    - Must map posts to funnel stages
+  - **Core Functions:** [Plan drops, sequences, cross-channel bridges]
+  - **APIs**: [None]
+  - **Output**: JSON object (distribution_plan)
+
+---
+
+## Book Production Agent
+
+### **Role within the Agency**
+
+Domain: Ebook Production. يحول المخطوطة إلى منتج قابل للبيع: Structure + White space + Typography + Rhythm + Emotional pacing. ويصدر PDF + EPUB + Promo slices.
+
+### Tools
+
+- **ManuscriptStructureRefiner:**
+  - **Description**: يعيد ترتيب المخطوطة (عناوين/فواصل/إيقاع) لتحسين التدفق والشحنة الشعورية.
+  - **Inputs**:
+    - manuscript_text (string)
+    - journey_map (object)
+  - **Validation**:
+    - manuscript_text not empty
+  - **Core Functions:** [Refine structure, pacing, sectioning]
+  - **APIs**: [None]
+  - **Output**: JSON object (refined_manuscript)
+
+- **TypographyRhythmSpecDesigner:**
+  - **Description**: يولّد مواصفات طباعية: fonts, sizes, line-height, margins, whitespace ratios, chapter openings.
+  - **Inputs**:
+    - athar_visual_dna (object)
+    - target_format (string) - ebook
+  - **Validation**:
+    - Must include spacing + typography
+  - **Core Functions:** [Create typography & rhythm spec]
+  - **APIs**: [None]
+  - **Output**: JSON object (typography_spec)
+
+- **EbookExportPipeline:**
+  - **Description**: يجهّز Pipeline تصدير: PDF + EPUB (مع metadata + TOC) من المخطوطة المُحسّنة.
+  - **Inputs**:
+    - refined_manuscript (object)
+    - typography_spec (object)
+    - book_metadata (object) - title, author, subtitle, isbn(optional)
+  - **Validation**:
+    - Must produce both PDF and EPUB outputs
+  - **Core Functions:** [Render/export, validate outputs, store file paths]
+  - **APIs**: [None]
+  - **Output**: JSON object (ebook_artifacts)
+
+- **PromoSliceGenerator:**
+  - **Description**: يستخرج شرائح ترويجية غير إعلانية: snippets، quote packs، teaser scripts.
+  - **Inputs**:
+    - refined_manuscript (object)
+    - content_arcs (object)
+  - **Validation**:
+    - Must output at least 20 slices
+  - **Core Functions:** [Extract slices, tag by emotion/stage]
+  - **APIs**: [None]
+  - **Output**: JSON object (promo_slices)
+
+---
+
+## Reviewer Agent
+
+### **Role within the Agency**
+
+الرقابة القاسية. يسأل: هل هذا يشبه أثر؟ هل هو صادق؟ هل هو عميق أم فقط جميل؟ هل سيشعر الجمهور أنه مفهوم؟ إذا لا: Reject.
+
+### Tools
+
+- **AtharAuthenticityRubricScorer:**
+  - **Description**: يقيّم أي مخرج ضد Rubric واضح (صدق/عمق/هدوء/عدم وعظ/عدم ابتذال/ملاءمة للجمهور).
+  - **Inputs**:
+    - artifact (object) - قطعة محتوى/خطة/Prompt/جزء من الكتاب
+    - language_guardrails (object)
+    - red_lines_policy (object)
+  - **Validation**:
+    - Must return scores + rationale
+  - **Core Functions:** [Score rubric dimensions, explain failures]
+  - **APIs**: [None]
+  - **Output**: JSON object (rubric_score)
+
+- **WeakContentKiller:**
+  - **Description**: يقرر Reject/Revise مع أسباب محددة وإصلاحات مقترحة.
+  - **Inputs**:
+    - rubric_score (object)
+  - **Validation**:
+    - Must include decision + required fixes
+  - **Core Functions:** [Gatekeeping, generate fix notes]
+  - **APIs**: [None]
+  - **Output**: JSON object (review_decision)
+
+- **ConsistencyAuditor:**
+  - **Description**: يفحص الاتساق بين: لغة الجمهور، السرد، المحتوى، الهوية البصرية، والفانل.
+  - **Inputs**:
+    - run_manifest (object)
+    - content_pack (object)
+    - distribution_plan (object)
+    - athar_visual_dna (object)
+  - **Validation**:
+    - Must list inconsistencies and severity
+  - **Core Functions:** [Cross-artifact consistency checks]
+  - **APIs**: [None]
+  - **Output**: JSON object (consistency_report)
+
+- **FinalPackageApprover:**
+  - **Description**: يصدر تقرير نهائي: ما الذي تم اعتماده، ما الذي تم قتله، وما الذي يحتاج إعادة.
+  - **Inputs**:
+    - review_decisions (array)
+    - consistency_report (object)
+  - **Validation**:
+    - Must include final verdict + release notes
+  - **Core Functions:** [Finalize package, produce release manifest]
+  - **APIs**: [None]
+  - **Output**: JSON object (final_release_manifest)
 
 ---
